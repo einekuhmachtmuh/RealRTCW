@@ -1,0 +1,28 @@
+ make release \
+	PLATFORM=mingw64 \
+	ARCH=x86_64 STEAM=0 \
+	USE_INTERNAL_LIBS=1 \
+	USE_LOCAL_HEADERS=1 \
+
+	BUILD_CLIENT=0 \
+	BUILD_GAME_SO=1 \
+	BUILD_BASEGAME=1 \
+	BUILD_GAME_QVM=0 \
+	BUILD_SERVER=0 \
+	BUILD_BSPC=0 \
+
+	B= build/release-mingw64-x86_64-nosteam/main/cgame_sp_x86_64.dll \
+	V=1
+
+
+#mingw32-make \
+#	ARCH=x86_64 \
+#	PLATFORM=mingw64 \
+#	STEAM=0 \
+#	BUILD_CLIENT=0 \
+#	BUILD_GAME_SO=1 \
+#	BUILD_BASEGAME=1 \
+#	BUILD_GAME_QVM=0 \
+#	BUILD_SERVER=0 \
+#	BUILD_BSPC=0 \
+#	B=build/debug-mingw64-x86_64-nosteam \

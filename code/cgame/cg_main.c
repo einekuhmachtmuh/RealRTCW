@@ -47,6 +47,14 @@ extern menuDef_t *menuScoreboard;
 void CG_Init( int serverMessageNum, int serverCommandSequence );
 void CG_Shutdown( void );
 
+#define TIME_PROFILE(name, call) \
+	do \
+	{ \
+		CG_LoadingString(name); \
+		startTime = trap_Milliseconds(); \
+		call; \
+		CG_Printf ( "[time]:%d(ms)\n", trap_Milliseconds() - startTime ); \
+	} while(0)\
 
 /*
 ================
@@ -1526,6 +1534,8 @@ This function may execute for a couple of minutes with a slow disk.
 static void CG_RegisterGraphics( void ) {
 	char name[1024];
 
+	unsigned int startTime;
+
 	int i;
 	char items[MAX_ITEMS + 1];
 	static char     *sb_nums[11] = {
@@ -1548,12 +1558,14 @@ static void CG_RegisterGraphics( void ) {
 
 	CG_LoadingString( cgs.mapname );
 
-	trap_R_LoadWorldMap( cgs.mapname );
+	TIME_PROFILE( "trap_R_LoadWorldMap", trap_R_LoadWorldMap( cgs.mapname ) );
 
 	// precache status bar pics
 	CG_LoadingString( "game media" );
 
+	//textures
 	CG_LoadingString( " - textures" );
+	startTime = trap_Milliseconds();
 
 	for ( i = 0 ; i < 11 ; i++ ) {
 		cgs.media.numberShaders[i] = trap_R_RegisterShader( sb_nums[i] );
@@ -1648,7 +1660,11 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.empRingShader = trap_R_RegisterShader("sprites/emp_ring1");
 	cgs.media.empSparkShader = trap_R_RegisterShader("sprites/emp_spark");
 
+	CG_Printf( "textures loading used:\n%d(ms)\n", trap_Milliseconds() - startTime );
+
+	//models
 	CG_LoadingString( " - models" );
+	startTime = trap_Milliseconds();
 
 	cgs.media.machinegunBrassModel = trap_R_RegisterModel( "models/weapons/shells/m_shell.md3" );
 	cgs.media.panzerfaustBrassModel = trap_R_RegisterModel( "models/weapons/shells/pf_shell.md3" );
@@ -1666,25 +1682,34 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.debRock[0] = trap_R_RegisterModel( "models/mapobjects/debris/rubble1.md3" );
 	cgs.media.debRock[1] = trap_R_RegisterModel( "models/mapobjects/debris/rubble2.md3" );
 	cgs.media.debRock[2] = trap_R_RegisterModel( "models/mapobjects/debris/rubble3.md3" );
+	CG_Printf( "debris used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
-
+	startTime = trap_Milliseconds();
 	cgs.media.debWood[0] = trap_R_RegisterModel( "models/gibs/wood/wood1.md3" );
 	cgs.media.debWood[1] = trap_R_RegisterModel( "models/gibs/wood/wood2.md3" );
 	cgs.media.debWood[2] = trap_R_RegisterModel( "models/gibs/wood/wood3.md3" );
 	cgs.media.debWood[3] = trap_R_RegisterModel( "models/gibs/wood/wood4.md3" );
 	cgs.media.debWood[4] = trap_R_RegisterModel( "models/gibs/wood/wood5.md3" );
 	cgs.media.debWood[5] = trap_R_RegisterModel( "models/gibs/wood/wood6.md3" );
+	CG_Printf( "wood used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
+	startTime = trap_Milliseconds();
 	cgs.media.debFabric[0] = trap_R_RegisterModel( "models/shards/fabric1.md3" );
 	cgs.media.debFabric[1] = trap_R_RegisterModel( "models/shards/fabric2.md3" );
 	cgs.media.debFabric[2] = trap_R_RegisterModel( "models/shards/fabric3.md3" );
+	CG_Printf( "fabric used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
+	startTime = trap_Milliseconds();
 	cgs.media.balloonShader = trap_R_RegisterShader( "sprites/balloon3" );
+	CG_Printf( "balloon used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
+	startTime = trap_Milliseconds();
 	for ( i = 0; i < MAX_AISTATES; i++ ) {
 		cgs.media.aiStateShaders[i] = trap_R_RegisterShader( va( "sprites/aistate%i", i + 1 ) );
 	}
+	CG_Printf( "aistate used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
+	startTime = trap_Milliseconds();
 	cgs.media.bloodExplosionShader = trap_R_RegisterShader( "bloodExplosion" );
 
 	cgs.media.sparkParticleShader = trap_R_RegisterShader( "sparkParticle" );
@@ -1696,8 +1721,10 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.onFireShader = trap_R_RegisterShader( "entityOnFire2" );
 	cgs.media.viewFadeBlack = trap_R_RegisterShader( "viewFadeBlack" );
 	cgs.media.sparkFlareShader = trap_R_RegisterShader( "sparkFlareParticle" );
+	CG_Printf( "mixed affect used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
 	// spotlight
+	startTime = trap_Milliseconds();
 	// shaders
 	cgs.media.spotLightShader = trap_R_RegisterShader( "spotLight" );
 	cgs.media.spotLightBeamShader = trap_R_RegisterShader( "lightBeam" );
@@ -1706,6 +1733,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.spotLightBaseModel = trap_R_RegisterModel( "models/mapobjects/light/searchlight1_b.md3" );
 	cgs.media.spotLightLightModel = trap_R_RegisterModel( "models/mapobjects/light/searchlight1_l.md3" );
 	cgs.media.spotLightLightModelBroke = trap_R_RegisterModel( "models/mapobjects/light/searchlight_l_broke.md3" );
+	CG_Printf( "spotlight used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 	// end spotlight
 
 	cgs.media.lightningHitWallShader = trap_R_RegisterShader( "lightningHitWall" );
@@ -1745,6 +1773,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.planemuzzleflash = trap_R_RegisterModel( "models/mapobjects/vehicles/gunflare.md3" );
 
 	// Rafael shards
+	startTime = trap_Milliseconds();
 	cgs.media.shardGlass1 = trap_R_RegisterModel( "models/shards/glass1.md3" );
 	cgs.media.shardGlass2 = trap_R_RegisterModel( "models/shards/glass2.md3" );
 	cgs.media.shardWood1 = trap_R_RegisterModel( "models/shards/wood1.md3" );
@@ -1753,6 +1782,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.shardMetal2 = trap_R_RegisterModel( "models/shards/metal2.md3" );
 	cgs.media.shardCeramic1 = trap_R_RegisterModel( "models/shards/ceramic1.md3" );
 	cgs.media.shardCeramic2 = trap_R_RegisterModel( "models/shards/ceramic2.md3" );
+	CG_Printf( "Rafael shards used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 	// done
 
 	cgs.media.perkProIcons[PERK_RUNNER] = trap_R_RegisterShaderNoMip("icons/perk_runner_pro.tga");
@@ -1766,11 +1796,13 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.shardRubble2 = trap_R_RegisterModel( "models/mapobjects/debris/brick001.md3" );
 	cgs.media.shardRubble3 = trap_R_RegisterModel( "models/mapobjects/debris/brick002.md3" );
 
+	startTime = trap_Milliseconds();
 	for ( i = 0; i < MAX_LOCKER_DEBRIS; i++ )
 	{
 		Com_sprintf( name, sizeof( name ), "models/mapobjects/debris/personal%i.md3", i + 1 );
 		cgs.media.shardJunk[i] = trap_R_RegisterModel( name );
 	}
+	CG_Printf( "debris_personal used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
 	memset( cg_items, 0, sizeof( cg_items ) );
 	memset( cg_weapons, 0, sizeof( cg_weapons ) );
@@ -1787,10 +1819,11 @@ static void CG_RegisterGraphics( void ) {
 
 // code is almost complete for doing this correctly.  will remove when that is complete.
 	CG_LoadingString( " - weapons" );
+	startTime = trap_Milliseconds();
 	for ( i = WP_KNIFE; i < WP_DUMMY_MG42; i++ ) {
 			CG_RegisterWeapon( i, qfalse );
 	}
-
+	CG_Printf( "weapons used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 // END
 
 
@@ -1798,11 +1831,14 @@ static void CG_RegisterGraphics( void ) {
 	Q_strncpyz(items, CG_ConfigString(CS_ITEMS), sizeof(items));
 
 	CG_LoadingString( " - items" );
+	startTime = trap_Milliseconds();
 	for ( i = 1 ; i < bg_numItems ; i++ ) {
 		CG_RegisterItemVisuals( i );
 	}
+	CG_Printf( "items used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
 	// wall marks
+	startTime = trap_Milliseconds();
 	cgs.media.bulletMarkShader = trap_R_RegisterShader( "gfx/damage/bullet_mrk" );
 	cgs.media.burnMarkShader = trap_R_RegisterShader( "gfx/damage/burn_med_mrk" );
 	cgs.media.holeMarkShader = trap_R_RegisterShader( "gfx/damage/hole_lg_mrk" );
@@ -1811,6 +1847,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.shadowTorsoShader = trap_R_RegisterShader( "markShadowTorso" );
 	cgs.media.wakeMarkShader = trap_R_RegisterShader( "wake" );
 	cgs.media.wakeMarkShaderAnim = trap_R_RegisterShader( "wakeAnim" ); // (SA)
+	CG_Printf( "wall marks:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
 	//----(SA)	added
 	cgs.media.bulletMarkShaderMetal = trap_R_RegisterShader( "gfx/damage/metal_mrk" );
@@ -1818,6 +1855,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.bulletMarkShaderCeramic = trap_R_RegisterShader( "gfx/damage/ceramic_mrk" );
 	cgs.media.bulletMarkShaderGlass = trap_R_RegisterShader( "gfx/damage/glass_mrk" );
 
+	startTime = trap_Milliseconds();
 	for ( i = 0 ; i < 5 ; i++ ) {
 		char name[32];
 		//Com_sprintf( name, sizeof(name), "textures/decals/blood%i", i+1 );
@@ -1825,8 +1863,10 @@ static void CG_RegisterGraphics( void ) {
 		Com_sprintf( name, sizeof( name ), "blood_dot%i", i + 1 );
 		cgs.media.bloodDotShaders[i] = trap_R_RegisterShader( name );
 	}
+	CG_Printf( "blood_dot used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
 	CG_LoadingString( " - inline models" );
+	startTime = trap_Milliseconds();
 
 	// register the inline models
 	cgs.numInlineModels = trap_CM_NumInlineModels();
@@ -1842,6 +1882,7 @@ static void CG_RegisterGraphics( void ) {
 			cgs.inlineModelMidpoints[i][j] = mins[j] + 0.5 * ( maxs[j] - mins[j] );
 		}
 	}
+	CG_Printf( "InlineModels used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
 	CG_LoadingString( " - server models" );
 
@@ -1857,6 +1898,7 @@ static void CG_RegisterGraphics( void ) {
 	}
 
 	CG_LoadingString( " - particles" );
+	startTime = trap_Milliseconds();
 	CG_ClearParticles();
 
     InitSmokeSprites();
@@ -1872,6 +1914,7 @@ static void CG_RegisterGraphics( void ) {
 			}
 		}
 	}
+	CG_Printf( "particles used:\n%d(ms)\n", trap_Milliseconds() - startTime );
 
 //	cgs.media.cursor = trap_R_RegisterShaderNoMip( "menu/art/3_cursor2" );
 	cgs.media.sizeCursor = trap_R_RegisterShaderNoMip( "ui/assets/sizecursor.tga" );
@@ -2888,6 +2931,9 @@ Will perform callbacks to make the loading info screen update.
 void CG_Init( int serverMessageNum, int serverCommandSequence ) {
 	const char  *s;
 
+	//time measure for debug
+	unsigned int startTime;
+
 	// clear everything
 	memset( &cgs, 0, sizeof( cgs ) );
 	memset( &cg, 0, sizeof( cg ) );
@@ -2971,29 +3017,20 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
 	CG_ParseServerinfo();
 
 	// load the new map
-	CG_LoadingString( "collision map" );
 
-	trap_CM_LoadMap( cgs.mapname );
+	TIME_PROFILE( "collision map", trap_CM_LoadMap( cgs.mapname ) );
 
 	String_Init();
 
 	cg.loading = qtrue;     // force players to load instead of defer
 
-	CG_LoadingString( "sounds" );
+	TIME_PROFILE( "sounds", CG_RegisterSounds() );
 
-	CG_RegisterSounds();
+	TIME_PROFILE("graphics", CG_RegisterGraphics() );
 
-	CG_LoadingString( "graphics" );
+	TIME_PROFILE( "flamechunks", CG_InitFlameChunks() );       // RF, register and clear all flamethrower resources
 
-	CG_RegisterGraphics();
-
-	CG_LoadingString( "flamechunks" );
-
-	CG_InitFlameChunks();       // RF, register and clear all flamethrower resources
-
-	CG_LoadingString( "clients" );
-
-	CG_RegisterClients();       // if low on memory, some clients will be deferred
+	TIME_PROFILE ("clients", CG_RegisterClients() );       // if low on memory, some clients will be deferred
 
 	CG_AssetCache();
 	CG_LoadHudMenu();      // load new hud stuff

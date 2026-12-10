@@ -737,8 +737,8 @@ ifdef MINGW
   endif
 
   ifeq ($(ARCH),x86_64)
-    OPTIMIZEVM = -O2
-    OPTIMIZE = $(OPTIMIZEVM) -fno-omit-frame-pointer
+    OPTIMIZEVM = -O3
+    OPTIMIZE = $(OPTIMIZEVM) -fno-omit-frame-pointer -ffast-math
     FILE_ARCH=x64
   endif
   ifeq ($(ARCH),x86)
